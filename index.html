@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fare İmleci Özelleştirici</title>
+<style>
+  :root { --bg:#12141c; --panel:#1c2030; --line:#2b3150; --text:#e8eaf3; --muted:#8b92b3; --accent:#7c5cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); display:grid; grid-template-columns: 320px 1fr; min-height:100vh; }
+  aside { background:var(--panel); border-right:1px solid var(--line); padding:20px; overflow:auto; }
+  h1 { font-size:18px; margin:0 0 16px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:14px 0 6px; }
+  .shapes { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .shapes button { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:10px 4px; border-radius:8px; cursor:pointer; font-size:20px; }
+  .shapes button.on { border-color:var(--accent); background:#2a2450; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  input[type=color] { width:100%; height:36px; border:1px solid var(--line); background:var(--bg); border-radius:8px; }
+  .row { display:flex; align-items:center; justify-content:space-between; font-size:13px; margin-top:14px; }
+  .row input { accent-color:var(--accent); }
+  .btn { margin-top:18px; width:100%; padding:10px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; }
+  textarea { width:100%; height:110px; margin-top:10px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; font:11px monospace; padding:8px; }
+  main { position:relative; display:flex; align-items:center; justify-content:center; cursor:none; overflow:hidden;
+    background-image: radial-gradient(circle at 1px 1px, #262b45 1px, transparent 0); background-size:24px 24px; }
+  main p { color:var(--muted); pointer-events:none; text-align:center; line-height:1.6; }
+  #cursor { position:fixed; left:0; top:0; pointer-events:none; z-index:10; transform:translate(-50%,-50%); }
+  .dot { position:fixed; pointer-events:none; border-radius:50%; z-index:5; transform:translate(-50%,-50%); }
+  .ripple { position:fixed; pointer-events:none; border-radius:50%; border:2px solid; z-index:6; transform:translate(-50%,-50%); animation:rip .6s ease-out forwards; }
+  @keyframes rip { from { width:10px; height:10px; opacity:.9 } to { width:90px; height:90px; opacity:0 } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>🖱️ Fare İmleci Özelleştirici</h1>
+  <label>Şekil</label>
+  <div class="shapes" id="shapes"></div>
+  <label>Renk</label><input type="color" id="color" value="#7c5cff">
+  <label>Boyut: <span id="sizeV">32</span>px</label><input type="range" id="size" min="12" max="96" value="32">
+  <label>Kenar çizgisi rengi</label><input type="color" id="stroke" value="#ffffff">
+  <div class="row"><span>Gölge</span><input type="checkbox" id="shadow" checked></div>
+  <div class="row"><span>Hareket izi</span><input type="checkbox" id="trail" checked></div>
+  <div class="row"><span>Tıklama efekti</span><input type="checkbox" id="click" checked></div>
+  <button class="btn" id="copy">CSS çıktısını oluştur</button>
+  <textarea id="out" readonly placeholder="CSS burada görünecek"></textarea>
+</aside>
+<main id="stage">
+  <p>İmleç ayarlarını soldan değiştir.<br>Fareni bu alanda gezdir, tıkla ve dene.</p>
+</main>
+<div id="cursor"></div>
+<script>
+const SHAPES = { ok:'➤', nokta:'●', halka:'◯', artı:'✚', kalp:'♥', yıldız:'★' };
+const defaults = { shape:'halka', color:'#7c5cff', size:32, stroke:'#ffffff', shadow:true, trail:true, click:true };
+let s = Object.assign({}, defaults, JSON.parse(localStorage.getItem('cursorSettings') || '{}'));
+const $ = id => document.getElementById(id);
+const cur = $('cursor'), stage = $('stage');
+
+function svg(shape, size, color, stroke, shadow) {
+  const f = shadow ? 'filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));' : '';
+  const sw = Math.max(2, size/14);
+  const base = `width="${size}" height="${size}" viewBox="0 0 100 100" style="${f}"`;
+  const paint = `fill="${color}" stroke="${stroke}" stroke-width="${sw*100/size*0.6}" stroke-linejoin="round"`;
+  switch (shape) {
+    case 'ok': return `<svg ${base}><path d="M15 10 L85 45 L50 52 L42 88 Z" ${paint}/></svg>`;
+    case 'nokta': return `<svg ${base}><circle cx="50" cy="50" r="28" ${paint}/></svg>`;
+    case 'halka': return `<svg ${base}><circle cx="50" cy="50" r="34" fill="none" stroke="${color}" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" stroke="${stroke}" stroke-width="2"/></svg>`;
+    case 'artı': return `<svg ${base}><path d="M40 8h20v32h32v20H60v32H40V60H8V40h32z" ${paint}/></svg>`;
+    case 'kalp': return `<svg ${base}><path d="M50 88 C10 58 6 30 28 20 C40 15 48 24 50 30 C52 24 60 15 72 20 C94 30 90 58 50 88Z" ${paint}/></svg>`;
+    case 'yıldız': return `<svg ${base}><path d="M50 8l12 28 30 3-23 20 7 30-26-16-26 16 7-30L8 39l30-3z" ${paint}/></svg>`;
+  }
+}
+
+function render() {
+  cur.innerHTML = svg(s.shape, s.size, s.color, s.stroke, s.shadow);
+  document.querySelectorAll('.shapes button').forEach(b => b.classList.toggle('on', b.dataset.k === s.shape));
+  $('sizeV').textContent = s.size;
+  localStorage.setItem('cursorSettings', JSON.stringify(s));
+  $('out').value = cssOut();
+}
+
+function cssOut() {
+  const d = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    svg(s.shape, Math.min(s.size,128), s.color, s.stroke, false).replace(/ style="[^"]*"/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  const h = Math.round(Math.min(s.size,128)/2);
+  return `body {\n  cursor: url("${d}") ${h} ${h}, auto;\n}`;
+}
+
+const sh = $('shapes');
+Object.keys(SHAPES).forEach(k => {
+  const b = document.createElement('button');
+  b.textContent = SHAPES[k]; b.title = k; b.dataset.k = k;
+  b.onclick = () => { s.shape = k; render(); };
+  sh.appendChild(b);
+});
+[['color','color'],['size','size'],['stroke','stroke']].forEach(([id,key]) =>
+  $(id).addEventListener('input', e => { s[key] = id==='size' ? +e.target.value : e.target.value; render(); }));
+['shadow','trail','click'].forEach(id => $(id).addEventListener('change', e => { s[id] = e.target.checked; render(); }));
+$('color').value = s.color; $('size').value = s.size; $('stroke').value = s.stroke;
+['shadow','trail','click'].forEach(id => $(id).checked = s[id]);
+$('copy').onclick = () => { $('out').select(); navigator.clipboard?.writeText($('out').value); $('copy').textContent = 'Kopyalandı ✓'; setTimeout(()=>$('copy').textContent='CSS çıktısını oluştur',1200); };
+
+let last = 0;
+window.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+  if (s.trail && e.target.closest('main') && performance.now() - last > 25) {
+    last = performance.now();
+    const d = document.createElement('div'); d.className = 'dot';
+    const r = Math.max(4, s.size/4);
+    Object.assign(d.style, { left:e.clientX+'px', top:e.clientY+'px', width:r+'px', height:r+'px', background:s.color, opacity:.6, transition:'all .5s ease-out' });
+    document.body.appendChild(d);
+    requestAnimationFrame(() => { d.style.opacity = 0; d.style.width = d.style.height = '2px'; });
+    setTimeout(() => d.remove(), 520);
+  }
+});
+window.addEventListener('mousedown', e => {
+  if (!s.click) return;
+  const r = document.createElement('div'); r.className = 'ripple';
+  r.style.left = e.clientX+'px'; r.style.top = e.clientY+'px'; r.style.borderColor = s.color;
+  document.body.appendChild(r); setTimeout(() => r.remove(), 620);
+});
+render();
+</script>
+</body>
+</html>
