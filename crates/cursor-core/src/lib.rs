@@ -20,6 +20,10 @@ pub enum Error {
     Json(#[from] serde_json::Error),
     #[error("{0}")]
     Invalid(String),
+    /// Settings were saved, but Windows did not reload the cursors now
+    /// (e.g. no interactive desktop). They take effect at the next sign-in.
+    #[error("Windows did not reload the cursors (error {0}); they will apply at next sign-in")]
+    Refresh(u32),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

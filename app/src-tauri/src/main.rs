@@ -332,7 +332,15 @@ fn apply_pack(app: AppHandle, id: String) -> R<String> {
 #[cfg(windows)]
 fn apply_files(app: &AppHandle, files: &[(Role, PathBuf)], name: &str) -> R<()> {
     cursor_core::windows::backup(&data_dir(app)?.join("backup.json")).map_err(err)?;
-    cursor_core::windows::apply(files, name).map_err(err)
+    cursor_core::windows::apply(files, name).map_err(win_err)
+}
+
+#[cfg(windows)]
+fn win_err(e: cursor_core::Error) -> String {
+    match e {
+        cursor_core::Error::Refresh(code) => format!("Ayarlar kaydedildi ama Windows imleçleri hemen yenilemedi (hata {code}). Oturumu kapatıp açınca değişecek."),
+        other => other.to_string(),
+    }
 }
 
 #[cfg(not(windows))]
@@ -350,7 +358,7 @@ fn restore_default(app: AppHandle) -> R<()> {
 
 #[cfg(windows)]
 fn restore(app: &AppHandle) -> R<()> {
-    cursor_core::windows::restore(&data_dir(app)?.join("backup.json")).map_err(err)
+    cursor_core::windows::restore(&data_dir(app)?.join("backup.json")).map_err(win_err)
 }
 
 #[cfg(not(windows))]

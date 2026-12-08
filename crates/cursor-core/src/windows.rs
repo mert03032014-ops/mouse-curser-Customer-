@@ -35,7 +35,8 @@ pub fn backup(path: &Path) -> crate::Result<()> {
 fn refresh() -> crate::Result<()> {
     let ok = unsafe { SystemParametersInfoW(SPI_SETCURSORS, 0, std::ptr::null_mut(), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE) };
     if ok == 0 {
-        return Err(crate::Error::Invalid("Windows refused to reload cursors".into()));
+        let code = unsafe { windows_sys::Win32::Foundation::GetLastError() };
+        return Err(crate::Error::Refresh(code));
     }
     Ok(())
 }
@@ -97,13 +98,19 @@ mod tests {
         let before: String = key().unwrap().get_value("Arrow").unwrap_or_default();
         let backup_path = dir.join("backup.json");
         backup(&backup_path).unwrap();
-        apply(&[(Role::Normal, cur.clone()), (Role::Link, ani.clone())], "cursor-core test").unwrap();
+        // CI machines have no interactive desktop, so Windows may refuse the
+        // live reload; the registry part is what this test checks.
+        let tolerate = |r: crate::Result<()>| match r {
+            Err(crate::Error::Refresh(code)) if std::env::var_os("CI").is_some() => eprintln!("live reload refused (error {code}), as expected on CI"),
+            other => other.unwrap(),
+        };
+        tolerate(apply(&[(Role::Normal, cur.clone()), (Role::Link, ani.clone())], "cursor-core test"));
 
         let k = key().unwrap();
         assert_eq!(k.get_value::<String, _>("Arrow").unwrap(), cur.to_string_lossy());
         assert_eq!(k.get_value::<String, _>("Hand").unwrap(), ani.to_string_lossy());
 
-        restore(&backup_path).unwrap();
+        tolerate(restore(&backup_path));
         assert_eq!(key().unwrap().get_value::<String, _>("Arrow").unwrap_or_default(), before);
         std::fs::remove_dir_all(&dir).unwrap();
     }
