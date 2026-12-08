@@ -68,3 +68,43 @@ pub fn set_base_size(size: u32) -> crate::Result<()> {
     key()?.set_value("CursorBaseSize", &size.clamp(32, 256))?;
     refresh()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Changes the real cursor scheme of the current user, so it only runs when
+    /// asked for (`cargo test -- --ignored`), e.g. on a CI machine.
+    #[test]
+    #[ignore]
+    fn apply_and_restore_roundtrip() {
+        let dir = std::env::temp_dir().join(format!("cursor-core-win-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let mut img = image::RgbaImage::new(32, 32);
+        for y in 0..20 {
+            for x in 0..=y / 2 {
+                img.put_pixel(x, y, image::Rgba([60, 140, 240, 255]));
+            }
+        }
+        let cur = dir.join("normal.cur");
+        std::fs::write(&cur, crate::ani::cur_bytes(&img, (0, 0))).unwrap();
+        let frames = vec![img.clone(), img.clone()];
+        let ani = dir.join("link.ani");
+        std::fs::write(&ani, crate::ani::ani_bytes(&frames, (0, 0), &[0, 1], 6)).unwrap();
+
+        let before: String = key().unwrap().get_value("Arrow").unwrap_or_default();
+        let backup_path = dir.join("backup.json");
+        backup(&backup_path).unwrap();
+        apply(&[(Role::Normal, cur.clone()), (Role::Link, ani.clone())], "cursor-core test").unwrap();
+
+        let k = key().unwrap();
+        assert_eq!(k.get_value::<String, _>("Arrow").unwrap(), cur.to_string_lossy());
+        assert_eq!(k.get_value::<String, _>("Hand").unwrap(), ani.to_string_lossy());
+
+        restore(&backup_path).unwrap();
+        assert_eq!(key().unwrap().get_value::<String, _>("Arrow").unwrap_or_default(), before);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

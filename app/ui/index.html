@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursor Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🖱️</span> Cursor Studio</div>
+  <nav>
+    <button class="tab on" data-view="gallery">Galeri</button>
+    <button class="tab" data-view="create">Paket Oluştur</button>
+    <button class="tab" data-view="settings">Ayarlar</button>
+  </nav>
+  <div class="actions">
+    <label class="btn ghost">İçe aktar<input type="file" id="importFile" accept=".cursorpack,application/json" hidden></label>
+    <button class="btn ghost" id="restoreTop">Varsayılana dön</button>
+  </div>
+</header>
+
+<main>
+  <!-- GALERİ -->
+  <section id="gallery" class="view on">
+    <div class="view-head">
+      <h1>İmleç paketlerin</h1>
+      <p class="muted">Bir pakete <b>Uygula</b> de, bütün Windows imleçlerin anında değişsin.</p>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- PAKET OLUŞTUR -->
+  <section id="create" class="view">
+    <div class="view-head">
+      <h1 id="createTitle">Yeni paket</h1>
+      <p class="muted">Sprite sheet'ini seç, ızgarayı ayarla, her satıra bir imleç durumu ver. Önizleme canlı güncellenir.</p>
+    </div>
+    <div class="create">
+      <div class="panel form">
+        <label class="field">Paket adı<input id="pName" placeholder="Örn. Mor Maskot"></label>
+        <label class="field">Hazırlayan<input id="pAuthor" placeholder="Adın"></label>
+        <label class="drop" id="drop">
+          <input type="file" id="sheetFile" accept="image/png" hidden>
+          <span id="dropText">📁 Sprite sheet PNG seç veya buraya sürükle</span>
+        </label>
+        <div class="row2">
+          <label class="field">Sütun<input id="pCols" type="number" min="1" max="64" value="6"></label>
+          <label class="field">Satır<input id="pRows" type="number" min="1" max="32" value="1"></label>
+        </div>
+        <details>
+          <summary>Temizlik ayarları</summary>
+          <label class="field"><span class="lbl">Saydamlık eşiği: <b id="alphaV">96</b></span>
+            <input id="pAlpha" type="range" min="1" max="254" value="96"></label>
+          <label class="field"><span class="lbl">Silinecek kırıntı boyutu (piksel): <b id="islandV">6</b></span>
+            <input id="pIsland" type="range" min="0" max="64" value="6"></label>
+        </details>
+        <div class="states-head">
+          <h3>Durumlar</h3>
+          <button class="btn small" id="addState">+ Durum ekle</button>
+        </div>
+        <div id="states"></div>
+        <div class="save-row">
+          <button class="btn" id="saveBtn">Paketi kaydet</button>
+          <button class="btn ghost" id="resetBtn">Temizle</button>
+        </div>
+      </div>
+      <div class="panel preview">
+        <h3>Sprite sheet</h3>
+        <div class="sheet-wrap"><canvas id="sheetCanvas" width="10" height="10"></canvas><div id="sheetEmpty" class="muted">Henüz resim yok</div></div>
+        <h3>Canlı önizleme <span class="muted small" id="previewSize"></span></h3>
+        <div id="draftPreview" class="draft-previews"><p class="muted">Resim seçince burada görünecek.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="settings" class="view">
+    <div class="view-head"><h1>Ayarlar</h1></div>
+    <div class="panel narrow">
+      <label class="field">İmleç boyutu
+        <select id="sizeSel">
+          <option value="32">32 px (Windows varsayılanı)</option>
+          <option value="48">48 px</option>
+          <option value="64">64 px</option>
+          <option value="96">96 px</option>
+          <option value="128">128 px</option>
+        </select>
+      </label>
+      <p class="muted small">Boyut değişikliği bir paketi bir sonraki uygulayışında geçerli olur.</p>
+      <hr>
+      <button class="btn danger" id="restoreBtn">Windows varsayılan imleçlerine dön</button>
+      <p class="muted small">İlk uyguladığında eski imleçlerin yedeklenir; bu düğme onları geri getirir.</p>
+      <hr>
+      <h3>Bilmen gerekenler</h3>
+      <ul class="muted small">
+        <li>Windows imleçleri en fazla <b>60 FPS</b> oynatır. Daha yüksek seçersen 60 FPS'te oynar.</li>
+        <li>Paylaşmak için bir paketi <b>Dışa aktar</b>: tek bir <code>.cursorpack</code> dosyası İndirilenler klasörüne kaydedilir.</li>
+        <li>Herkese hazır gelen paketler, projedeki <code>packs/</code> klasöründen gelir.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

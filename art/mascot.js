@@ -24,7 +24,7 @@ const C = {
 
 const S = 3; // çizgi kalınlığı
 
-function blinkAmount(t, period = 3.2) {
+function blinkAmount(t, period = 2) {
   const p = t % period;
   if (p < 0.08) return p / 0.08;
   if (p < 0.16) return 1 - (p - 0.08) / 0.08;
@@ -52,12 +52,12 @@ function eye(cx, cy, blink, look = 0) {
 function character({ t, mode }) {
   const bob = Math.sin(t * Math.PI * 2 * 0.5) * 1.6; // nefes
   const blink = blinkAmount(t + 0.7);
-  const legA = Math.sin(t * Math.PI * 2 * 0.9) * 14;
-  const legB = Math.sin(t * Math.PI * 2 * 0.9 + Math.PI) * 14;
+  const legA = Math.sin(t * Math.PI * 2 * 1.0) * 14;
+  const legB = Math.sin(t * Math.PI * 2 * 1.0 + Math.PI) * 14;
   const typing = mode === 'typing';
   const tapL = typing ? Math.max(0, Math.sin(t * Math.PI * 2 * 4)) : 0;
   const tapR = typing ? Math.max(0, Math.sin(t * Math.PI * 2 * 4 + Math.PI)) : 0;
-  const look = typing ? 1.5 : Math.sin(t * Math.PI * 2 * 0.25) * 1.2;
+  const look = typing ? 1.5 : Math.sin(t * Math.PI * 2 * 0.5) * 1.2;
   const headTilt = typing ? 4 + Math.sin(t * Math.PI * 2 * 2) * 1.2 : Math.sin(t * Math.PI * 2 * 0.5) * 3;
 
   const leg = (x, ang) => `

@@ -29,7 +29,29 @@ pub struct Report {
     pub removed_islands: u32,
     pub empty_frames: Vec<u32>,
     pub effective_fps: f32,
-    pub warnings: Vec<String>,
+    pub warnings: Vec<Warning>,
+}
+
+/// Machine-readable warning; the app shows it in the user's language.
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(tag = "code", rename_all = "snake_case")]
+pub enum Warning {
+    /// Requested fps is above what Windows plays (60).
+    FpsCapped { requested: f32 },
+    /// Frames needed up to `px` of shifting to line up.
+    Jitter { px: u32 },
+    /// Art of `from` px was shrunk to `to` px.
+    Shrunk { from: u32, to: u32 },
+}
+
+impl std::fmt::Display for Warning {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Warning::FpsCapped { requested } => write!(f, "Windows plays cursors at most 60 fps; {requested} fps will play at 60."),
+            Warning::Jitter { px } => write!(f, "Frames were up to {px} px apart; they were lined up on the hotspot."),
+            Warning::Shrunk { from, to } => write!(f, "Art is {from}px and was shrunk to {to}px; details may be lost. Try a bigger cursor size."),
+        }
+    }
 }
 
 pub fn cell_size(sheet: &RgbaImage, pack: &Pack) -> (u32, u32) {
@@ -166,7 +188,7 @@ pub fn build_state(sheet: &RgbaImage, pack: &Pack, state: &State, size: u32) -> 
         ..Default::default()
     };
     if state.fps > 60.0 {
-        report.warnings.push(format!("Windows plays cursors at most 60 fps; {} fps will play at 60.", state.fps));
+        report.warnings.push(Warning::FpsCapped { requested: state.fps });
     }
 
     let mut frames = slice(sheet, pack, state);
@@ -200,7 +222,7 @@ pub fn build_state(sheet: &RgbaImage, pack: &Pack, state: &State, size: u32) -> 
         .max()
         .unwrap_or(0);
     if report.max_jitter > 3 {
-        report.warnings.push(format!("Frames were up to {} px apart; they were lined up on the hotspot.", report.max_jitter));
+        report.warnings.push(Warning::Jitter { px: report.max_jitter });
     }
 
     // Align every frame so its anchor lands on the first frame's anchor.
@@ -240,7 +262,7 @@ pub fn build_state(sheet: &RgbaImage, pack: &Pack, state: &State, size: u32) -> 
         out.push(s);
     }
     if scale < 0.5 {
-        report.warnings.push(format!("Art is {side}px and was shrunk to {size}px; details may be lost. Try a bigger cursor size."));
+        report.warnings.push(Warning::Shrunk { from: side, to: size });
     }
 
     let hotspot = (

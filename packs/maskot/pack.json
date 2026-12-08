@@ -1,0 +1,13 @@
+{
+  "name": "Maskot",
+  "author": "Cursor Studio",
+  "version": "1.0",
+  "sheet": "sheet.png",
+  "grid": { "cols": 24, "rows": 2 },
+  "states": [
+    { "roles": ["normal", "working", "link", "help", "alternate"], "row": 0, "frames": 24, "fps": 12, "pingpong": false, "hotspot": "auto" },
+    { "roles": ["text"], "row": 1, "frames": 24, "fps": 12, "pingpong": false, "hotspot": [12, 64] }
+  ],
+  "alpha_threshold": 96,
+  "min_island": 6
+}
