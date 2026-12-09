@@ -368,6 +368,7 @@ mod tests {
             name: "Test".into(),
             author: String::new(),
             version: "1.0".into(),
+            description: String::new(),
             sheet: "sheet.png".into(),
             grid: Grid { cols, rows: 1 },
             states: vec![State { roles: vec![Role::Normal], row: 0, start: 0, frames: cols, fps: 12.0, pingpong, hotspot: Hotspot::default() }],

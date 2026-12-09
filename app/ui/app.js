@@ -116,7 +116,7 @@ function card(p) {
       ${settings.applied === p.id ? '<span class="badge live">Kullanılıyor</span>' : ''}
     </div>
     <div class="card-body">
-      <div><div class="card-title"></div><div class="muted small author"></div></div>
+      <div><div class="card-title"></div><div class="muted small author"></div><div class="small desc"></div></div>
       <div class="chips">${roles.slice(0, 5).map((r) => `<span class="chip">${ROLE_LABEL[r] || r}</span>`).join('')}${roles.length > 5 ? `<span class="chip">+${roles.length - 5}</span>` : ''}</div>
       <div class="card-actions">
         <button class="btn apply">Uygula</button>
@@ -127,6 +127,9 @@ function card(p) {
     </div>`;
   el.querySelector('.card-title').textContent = p.name;
   el.querySelector('.author').textContent = (p.author ? p.author + ' · ' : '') + 'v' + p.version;
+  const desc = el.querySelector('.desc');
+  if (p.description) desc.textContent = p.description;
+  else desc.remove();
 
   invoke('preview_pack', { id: p.id, size: 64 })
     .then(async (states) => {
@@ -188,7 +191,7 @@ $('restoreBtn').onclick = restore;
 
 // ---------- editor ----------
 
-const draft = { sheet: null, img: null, states: [], editing: null };
+const draft = { sheet: null, img: null, states: [], editing: null, description: '' };
 
 function newState(row = 0, roles = ['normal']) {
   const cols = +$('pCols').value || 1;
@@ -279,6 +282,7 @@ function currentPack() {
     name: $('pName').value.trim() || 'Adsız paket',
     author: $('pAuthor').value.trim(),
     version: '1.0',
+    description: draft.description || '',
     sheet: 'sheet.png',
     grid: { cols: +$('pCols').value || 1, rows: +$('pRows').value || 1 },
     states: draft.states.map((s) => ({ ...s })),
@@ -372,7 +376,7 @@ $('pIsland').oninput = (e) => { $('islandV').textContent = e.target.value; sched
 $('addState').onclick = () => { draft.states.push(newState(0, [])); renderStates(); };
 
 function resetEditor() {
-  draft.sheet = draft.img = null; draft.states = []; draft.editing = null;
+  draft.sheet = draft.img = null; draft.states = []; draft.editing = null; draft.description = '';
   $('pName').value = ''; $('pAuthor').value = ''; $('pCols').value = 6; $('pRows').value = 1;
   $('pAlpha').value = 96; $('alphaV').textContent = 96; $('pIsland').value = 6; $('islandV').textContent = 6;
   $('dropText').textContent = '📁 Sprite sheet PNG seç veya buraya sürükle';
@@ -389,6 +393,7 @@ async function openInEditor(p) {
     $('createTitle').textContent = p.builtin ? `"${p.name}" kopyası` : `"${p.name}" düzenleniyor`;
     $('pName').value = p.builtin ? d.pack.name + ' (kopya)' : d.pack.name;
     $('pAuthor').value = d.pack.author || '';
+    draft.description = d.pack.description || '';
     $('pCols').value = d.pack.grid.cols; $('pRows').value = d.pack.grid.rows;
     $('pAlpha').value = d.pack.alpha_threshold; $('alphaV').textContent = d.pack.alpha_threshold;
     $('pIsland').value = d.pack.min_island; $('islandV').textContent = d.pack.min_island;

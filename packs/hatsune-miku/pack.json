@@ -1,0 +1,119 @@
+{
+  "name": "Hatsune Miku",
+  "author": "Mert",
+  "version": "1.0",
+  "description": "Ok, el, metin, meşgul, yasak ve boyutlandırma imleçlerinde ayaklarını sallayan, göz kırpan pixel art Miku. Ücretsiz hayran işidir. Hatsune Miku © Crypton Future Media, INC. www.piapro.net",
+  "sheet": "sheet.png",
+  "grid": {
+    "cols": 198,
+    "rows": 8
+  },
+  "states": [
+    {
+      "roles": [
+        "normal"
+      ],
+      "row": 0,
+      "frames": 198,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        8,
+        60
+      ]
+    },
+    {
+      "roles": [
+        "working"
+      ],
+      "row": 1,
+      "frames": 118,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        6,
+        61
+      ]
+    },
+    {
+      "roles": [
+        "busy"
+      ],
+      "row": 2,
+      "frames": 118,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        64,
+        64
+      ]
+    },
+    {
+      "roles": [
+        "link"
+      ],
+      "row": 3,
+      "frames": 87,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        21,
+        31
+      ]
+    },
+    {
+      "roles": [
+        "text"
+      ],
+      "row": 4,
+      "frames": 149,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        52,
+        64
+      ]
+    },
+    {
+      "roles": [
+        "unavailable"
+      ],
+      "row": 5,
+      "frames": 45,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        64,
+        64
+      ]
+    },
+    {
+      "roles": [
+        "resize_we"
+      ],
+      "row": 6,
+      "frames": 74,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        64,
+        78
+      ]
+    },
+    {
+      "roles": [
+        "resize_ns"
+      ],
+      "row": 7,
+      "frames": 114,
+      "fps": 30,
+      "pingpong": false,
+      "hotspot": [
+        51,
+        64
+      ]
+    }
+  ],
+  "alpha_threshold": 96,
+  "min_island": 6
+}

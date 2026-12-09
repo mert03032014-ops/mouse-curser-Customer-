@@ -125,6 +125,9 @@ pub struct Pack {
     pub author: String,
     #[serde(default = "default_version")]
     pub version: String,
+    /// Short text shown on the gallery card. Optional.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description: String,
     #[serde(default = "default_sheet")]
     pub sheet: String,
     pub grid: Grid,

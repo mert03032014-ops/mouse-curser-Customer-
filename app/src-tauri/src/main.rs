@@ -125,6 +125,7 @@ struct PackInfo {
     name: String,
     author: String,
     version: String,
+    description: String,
     builtin: bool,
     roles: Vec<Role>,
 }
@@ -140,6 +141,7 @@ fn scan(dir: &Path, kind: &str, out: &mut Vec<PackInfo>) {
                 name: p.name.clone(),
                 author: p.author.clone(),
                 version: p.version.clone(),
+                description: p.description.clone(),
                 builtin: kind == "builtin",
                 roles: p.states.iter().flat_map(|s| s.roles.clone()).collect(),
             });
