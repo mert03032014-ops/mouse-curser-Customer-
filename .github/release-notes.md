@@ -7,6 +7,10 @@ Animasyonlu imleç paketleri yap, paylaş ve tek tıkla Windows'a uygula.
 2. Windows "bilgisayarınızı korudu" uyarısı verirse **Ek bilgi → Yine de çalıştır** de (dosya henüz imzalı değil).
 3. Yönetici izni gerekmez; uygulama yalnızca senin kullanıcı hesabına kurulur.
 
+### Bu sürümde yeni
+- 🎤 **Hatsune Miku hazır paketi:** 8 animasyonlu imleç (normal, arka planda, meşgul, bağlantı, metin, kullanılamaz, yatay ve dikey boyutlandırma). Ücretsiz hayran işi; Hatsune Miku © Crypton Future Media, INC.
+- Paket kartlarında açıklama gösterimi
+
 ### Neler var
 - Hareketli önizlemeli paket galerisi, tek tıkla **Uygula** ve **Varsayılana dön**
 - **Paket Oluştur:** sprite sheet'ten animasyonlu imleç, canlı önizleme, otomatik temizlik ve hizalama
