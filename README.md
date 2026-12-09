@@ -10,7 +10,13 @@ Animasyonlu imleç paketleri yap, paylaş ve tek tıkla Windows'a uygula.
 
 ## İndir
 
-[Actions](../../actions) sekmesinde en son başarılı **Windows build** çalışmasını aç, altta **Cursor-Studio-Windows** dosyasını indir, içindeki `Cursor Studio_..._x64-setup.exe` kurulum dosyasını çalıştır.
+[Releases](../../releases/latest) sayfasından en son `Cursor.Studio_..._x64-setup.exe` dosyasını indir ve çalıştır.
+
+## Yeni sürüm yayınlamak
+
+1. `app/src-tauri/tauri.conf.json` içindeki `version` değerini artır (örn. `0.2.0`) ve gönder.
+2. Aynı numarayla bir etiket gönder: `git tag v0.2.0 && git push origin v0.2.0`
+3. GitHub kurulum dosyasını derleyip **taslak** bir release oluşturur. Releases sayfasında kontrol et, **Publish release** de.
 
 ## Proje yapısı
 
