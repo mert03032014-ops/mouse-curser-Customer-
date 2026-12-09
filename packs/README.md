@@ -29,6 +29,7 @@ Kendi çizmediğin ya da paylaşma hakkın olmayan çizimleri buraya koyma: ana 
   "name": "Maskot",
   "author": "Cursor Studio",
   "version": "1.0",
+  "description": "Galeride kartın altında görünen kısa açıklama (isteğe bağlı)",
   "sheet": "sheet.png",
   "grid": { "cols": 24, "rows": 2 },
   "states": [
@@ -42,6 +43,7 @@ Kendi çizmediğin ya da paylaşma hakkın olmayan çizimleri buraya koyma: ana 
 
 | Alan | Anlamı |
 |---|---|
+| `description` | İsteğe bağlı. Galeride paket kartında görünen kısa açıklama. |
 | `grid` | Sprite sheet kaç sütun ve satır. Bütün kareler eşit boyutta olmalı. |
 | `states[].roles` | Bu animasyonun kullanılacağı imleçler (aşağıdaki tablo). |
 | `states[].row` | Hangi satır (0'dan başlar). |

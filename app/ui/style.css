@@ -49,6 +49,7 @@ main { flex: 1; overflow: auto; padding: 22px; }
 .badge.live { left: auto; right: 10px; background: var(--ok); color: #062; }
 .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .card-title { font-weight: 700; font-size: 15px; }
+.desc { margin-top: 4px; line-height: 1.35; opacity: .85; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--panel2); color: var(--muted); }
 .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
